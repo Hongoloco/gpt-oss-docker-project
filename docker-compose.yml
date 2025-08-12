@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  gpt-oss-api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONPATH=/app
+      - PYTHONUNBUFFERED=1
+    volumes:
+      # Montar volumen para modelos (opcional)
+      - ./models:/app/models
+      # Montar volumen para logs (opcional)
+      - ./logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Servicio MCP para Python (opcional)
+  gpt-oss-mcp-python:
+    build: .
+    command: ["python", "gpt-oss-mcp-server/python_server.py"]
+    ports:
+      - "8001:8001"
+    environment:
+      - PYTHONPATH=/app
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+
+  # Servicio MCP para Browser (opcional)
+  gpt-oss-mcp-browser:
+    build: .
+    command: ["python", "gpt-oss-mcp-server/browser_server.py"]
+    ports:
+      - "8002:8002"
+    environment:
+      - PYTHONPATH=/app
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+
+volumes:
+  models:
+  logs:
